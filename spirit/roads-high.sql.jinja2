@@ -20,9 +20,12 @@ SELECT
     tunnel,
     bridge,
     layer,
-    CASE WHEN surface IN ('unpaved', 'compacted', 'fine_gravel', 'gravel', 'rock', 'pebblestone',
-                          'ground', 'dirt', 'earth', 'grass', 'mud', 'sand', 'woodchips', 'snow',
-                          'ice', 'salt', 'laterite') THEN true END AS unpaved,
+    -- Paved whitelist: any other surface value is unpaved, including local values (e.g. laterite) and typos.
+    -- Multiple values (e.g. 'asphalt;concrete') are paved only if every part is. No surface: paved.
+    CASE WHEN surface <> '' AND NOT (SELECT bool_and(trim(p) IN ('paved', 'asphalt', 'chipseal', 'concrete',
+          'concrete:plates', 'paving_stones', 'sett', 'bricks', 'metal', 'cobblestone', 'cobblestone:flattened',
+          'unhewn_cobblestone', 'bitmac', 'tarmac', 'metal_grid', 'tiles'))
+        FROM unnest(string_to_array(surface, ';')) AS p) THEN true END AS unpaved,
     (SELECT ref FROM road_routes
       WHERE roads.way_id = road_routes.member_id
       ORDER BY cardinality(string_to_array(network, ':')) ASC, char_length(network) ASC, network, road_routes.relation_id
