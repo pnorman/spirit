@@ -5,9 +5,9 @@ name: Shortbread validity checks
     - pull_request
 jobs:
     syntax:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v6
             - name: Set up xmllint
               run: sudo apt-get update -qq && sudo apt-get install -qq --no-install-recommends libxml2-utils yamllint
             - name: Set up shell
@@ -16,26 +16,26 @@ jobs:
               run: yamllint shortbread.yaml external-data.yml .github/workflows/shortbread.yaml
     dryrun:
         # This job imports no data and renders tiles to check for syntax errors/etc
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         steps:
             - name: Check out Street Spirit
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Check out osm2pgsql-themepark
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                   repository: osm2pgsql-dev/osm2pgsql-themepark
                   path: osm2pgsql-themepark
             - name: Set up import binaries
-              run: sudo apt-get update -qq && sudo apt-get install -qq --no-install-recommends osm2pgsql postgresql-16-postgis-3 gdal-bin
+              run: sudo apt-get update -qq && sudo apt-get install -qq --no-install-recommends osm2pgsql postgresql-18-postgis-3 gdal-bin
             - name: Wait for database
-              run: sudo pg_ctlcluster 16 main start; until pg_isready; do sleep 0.5; done
+              run: sudo pg_ctlcluster 18 main start; until pg_isready; do sleep 0.5; done
             - name: Setup database
               run: sudo -i -u postgres createuser -s $USER && createdb -E utf8 spirit && psql -Xq -d spirit -c "CREATE EXTENSION postgis;"
             - run: ls -al osm2pgsql-themepark
             - name: Import empty file
               run: |
                 LUA_PATH="./osm2pgsql-themepark/lua/?.lua;;" osm2pgsql -O flex -S shortbread.lua -d spirit -r xml <(echo '<osm version="0.6"/>')
-            - uses: actions/setup-python@v5
+            - uses: actions/setup-python@v7
               with:
                   python-version: '3.11'
             - name: Install python dependencies
