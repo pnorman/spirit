@@ -18,9 +18,11 @@ vector_layers:
             - minzoom: 0
               maxzoom: 13
               extent: 2048
+              buffer: 32
               file: shortbread/ocean.sql.jinja2
             - minzoom: 14
               maxzoom: 14
+              buffer: 32
               file: shortbread/ocean.sql.jinja2
     water_polygons:
         description: This layer contains inland water bodies and glaciers.
