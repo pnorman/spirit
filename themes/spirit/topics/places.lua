@@ -72,7 +72,7 @@ themepark:add_proc('area', function(object, data)
         if best_geom then
             local g = best_geom:transform(3857)
             local a = {
-                a.geom = g:pole_of_inaccessibility(),
+                geom = g:pole_of_inaccessibility(),
                 way_area = g:area(),
                 place = place,
                 names = common.get_names(object.tags) }
