@@ -60,13 +60,24 @@ themepark:add_proc('area', function(object, data)
     end
 
     if place ~= nil then
-        local g = object:as_area():transform(3857)
-        local a = {
-            geom = g:pole_of_inaccessibility(),
-            way_area = g:area(),
-            place = place,
-            names = common.get_names(object.tags) }
-        themepark:add_debug_info(a, object.tags)
-        themepark:insert('settlements', a)
+        local best_geom
+        local best_area = 0
+        for sgeom in object:as_multipolygon():geometries() do
+            local this_area = sgeom:spherical_area()
+            if this_area > best_area then
+                best_area = this_area
+                best_geom = sgeom
+            end
+        end
+        if best_geom then
+            local g = best_geom:transform(3857)
+            local a = {
+                a.geom = g:pole_of_inaccessibility(),
+                way_area = g:area(),
+                place = place,
+                names = common.get_names(object.tags) }
+            themepark:add_debug_info(a, object.tags)
+            themepark:insert('settlements', a)
+        end
     end
 end)

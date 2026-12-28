@@ -178,8 +178,22 @@ themepark:add_proc('area', function(object, data)
     themepark:insert('water_areas', a)
 
     if next(names) ~= nil then
-        a.geom = g:pole_of_inaccessibility()
-        themepark:insert('water_area_labels', a)
+        local best_geom
+        local best_area = 0
+        for sgeom in object:as_multipolygon():geometries() do
+            local this_area = sgeom:spherical_area()
+            if this_area > best_area then
+                best_area = this_area
+                best_geom = sgeom
+            end
+        end
+
+        if best_geom then
+            g = best_geom:transform(3857)
+            a.geom = g:pole_of_inaccessibility()
+            a.way_area = round(g:area())
+            themepark:insert('water_area_labels', a)
+        end
     end
 end)
 

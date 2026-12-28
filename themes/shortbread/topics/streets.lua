@@ -183,8 +183,10 @@ local process_as_area = function(object, data)
     themepark:insert('street_polygons', a, t)
 
     if next(names) ~= nil then
-        a.geom = a.geom:pole_of_inaccessibility()
-        themepark:insert('streets_polygons_labels', a, t)
+        for sgeom in object:as_multipolygon():geometries() do
+            a.geom = sgeom:transform(3857):pole_of_inaccessibility()
+            themepark:insert('streets_polygons_labels', a, object.tags)
+        end
     end
 end
 
