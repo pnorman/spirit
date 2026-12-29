@@ -6,6 +6,8 @@
 # road_base_fill      vehicle                 Fill    Fill
 # road_casing         !tunnel !bridge all     Case    Case
 # road_fill           !tunnel !bridge vehicle Fill    Fill
+# road_unpaved_dash   !tunnel !bridge unpaved Fill    Dark    Dashes on thin roads
+# road_unpaved_band   !tunnel !bridge unpaved 0.6 Fill Dark    Dashes in a band, from 6 px
 # TODO: rail
 # road_bridge_casing  bridge all              Case    Black
 # road_bridge_fill    bridge vehicle          Fill    Fill
@@ -218,6 +220,107 @@ layer(:road_fill, source: :spirit, source_layer: :roads) {
     'residential', '#e0e3de', # lch(90,3,130)
     'living_street', '#e0e3de', # lch(90,3,130)
     'service', '#e0e3de', # lch(90,3,130)
+    :yellow)
+}
+
+# Unpaved roads keep their class colour and get dashes in a darker tint of it. The casing stays solid:
+# dashed casings mean tunnels. Dashes are 3.6 fill widths long with 0.98 fill-width gaps (dasharray is in line widths).
+# Below about 6 px of fill width the dashes cover the whole fill; from the zoom where a class reaches 6 px,
+# they sit in a band 60% of the fill width, so the class colour stays visible along both edges.
+layer(:road_unpaved_dash, source: :spirit, source_layer: :roads) {
+  filter (highway.in('motorway', 'trunk', 'primary', 'secondary', 'tertiary',
+    'unclassified', 'residential', 'living_street') |
+          ((highway == 'service') & (((minor == nil) & (zoom >= 14)) | (zoom >= 15)))) &
+         (_!(tunnel == true) & _!(bridge == true)) & (unpaved == true) &
+         ((highway.in('motorway', 'trunk', 'primary') & (zoom < 16)) |
+          (highway.in('secondary', 'tertiary') & (zoom < 17)) |
+          (highway.in('unclassified', 'residential', 'living_street') & (zoom < 18)) |
+          (highway == 'service'))
+
+  line_sort_key z_order + 1000 * coalesce(layer, 0)
+
+  line_cap :butt
+  line_dasharray 3.6, 0.98
+  line_width interpolate([:exponential, 1.35], zoom,
+    12, match(highway,
+      'motorway', 2,
+      'trunk', 1.5,
+      'primary', 1.5,
+      'secondary', 1,
+      'tertiary', 1,
+      'unclassified', 1,
+      'residential', 1,
+      'living_street', 1,
+      'service', 0.5,
+      1),
+    20, match(highway,
+      'motorway', 25,
+      'trunk', 20,
+      'primary', 20,
+      'secondary', 15,
+      'tertiary', 15,
+      'unclassified', 10,
+      'residential', 10,
+      'living_street', 10,
+      'service', 6,
+      20))
+  line_color match(highway,
+    :motorway, '#a4000d', # lch(30,80,30)
+    'trunk', '#b45400', # lch(47,70,60)
+    'primary', '#b45400', # lch(47,70,60)
+    'secondary', '#ba881d', # lch(60,60,80)
+    'tertiary', '#ba881d', # lch(60,60,80)
+    'unclassified', '#c3b198', # lch(73,15,80)
+    'residential', '#c3b198', # lch(73,15,80)
+    'living_street', '#c3b198', # lch(73,15,80)
+    'service', '#c3b198', # lch(73,15,80)
+    :yellow)
+}
+
+layer(:road_unpaved_band, source: :spirit, source_layer: :roads) {
+  filter (highway.in('motorway', 'trunk', 'primary', 'secondary', 'tertiary',
+    'unclassified', 'residential', 'living_street') |
+          ((highway == 'service') & (((minor == nil) & (zoom >= 14)) | (zoom >= 15)))) &
+         (_!(tunnel == true) & _!(bridge == true)) & (unpaved == true) &
+         ((highway.in('motorway', 'trunk', 'primary') & (zoom >= 16)) |
+          (highway.in('secondary', 'tertiary') & (zoom >= 17)) |
+          (highway.in('unclassified', 'residential', 'living_street') & (zoom >= 18)))
+
+  line_sort_key z_order + 1000 * coalesce(layer, 0)
+
+  line_cap :butt
+  line_dasharray 6, 1.63
+  line_width interpolate([:exponential, 1.35], zoom,
+    12, match(highway,
+      'motorway', 1.2,
+      'trunk', 0.9,
+      'primary', 0.9,
+      'secondary', 0.6,
+      'tertiary', 0.6,
+      'unclassified', 0.6,
+      'residential', 0.6,
+      'living_street', 0.6,
+      0.6),
+    20, match(highway,
+      'motorway', 15,
+      'trunk', 12,
+      'primary', 12,
+      'secondary', 9,
+      'tertiary', 9,
+      'unclassified', 6,
+      'residential', 6,
+      'living_street', 6,
+      6))
+  line_color match(highway,
+    :motorway, '#a4000d', # lch(30,80,30)
+    'trunk', '#b45400', # lch(47,70,60)
+    'primary', '#b45400', # lch(47,70,60)
+    'secondary', '#ba881d', # lch(60,60,80)
+    'tertiary', '#ba881d', # lch(60,60,80)
+    'unclassified', '#c3b198', # lch(73,15,80)
+    'residential', '#c3b198', # lch(73,15,80)
+    'living_street', '#c3b198', # lch(73,15,80)
+    'service', '#c3b198', # lch(73,15,80)
     :yellow)
 }
 
