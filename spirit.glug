@@ -2,7 +2,7 @@ version 8
 name 'Street Spirit'
 source :spirit, type: 'vector', url: 'http://127.0.0.1:8000/spirit_v1/tilejson.json'
 
-glyphs 'https://vector.openstreetmap.org/demo/shortbread/fonts/{fontstack}/{range}.pbf'
+glyphs 'https://vector.openstreetmap.org/styles/shortbread/fonts/{fontstack}/{range}.pbf'
 sprite 'http://127.0.0.1:8081/sprites'
 
 instance_eval(File.read('style/background.glug'))
