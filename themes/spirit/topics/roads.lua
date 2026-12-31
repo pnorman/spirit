@@ -95,7 +95,7 @@ themepark:add_proc('way', function(object, data)
                     highway = object.tags.highway,
                     ref = object.tags.ref,
                     oneway = object.tags.oneway,
-                    tracktype = object.tags.oneway,
+                    tracktype = object.tags.tracktype,
                     surface = object.tags.surface,
                     service = object.tags.service,
                     access = common.access(object.tags),
